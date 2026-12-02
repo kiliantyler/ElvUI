@@ -10,7 +10,7 @@ local setmetatable = setmetatable
 local hooksecurefunc = hooksecurefunc
 local wipe, max, next, date, time = wipe, max, next, date, time
 local type, pairs, unpack, strmatch = type, pairs, unpack, strmatch
-local pcall, strlen, tonumber, tinsert = pcall, strlen, tonumber, tinsert
+local pcall, strlen, tonumber, format = pcall, strlen, tonumber, format
 
 local CreateFrame = CreateFrame
 local GetBattlefieldArenaFaction = GetBattlefieldArenaFaction
@@ -47,6 +47,7 @@ local UnitIsPlayer = UnitIsPlayer
 local UnitSex = UnitSex
 local UnitThreatSituation = UnitThreatSituation
 local UnitSelectionType = UnitSelectionType
+local UnitNameUnmodified = UnitNameUnmodified
 
 local WorldFrame = WorldFrame
 local GetWatchedFactionInfo = GetWatchedFactionInfo
@@ -391,6 +392,13 @@ function E:GetUnitSpecInfo(unit)
 	if specText then
 		return E.SpecInfoBySpecClass[specText]
 	end
+end
+
+function E:GetUnitNameFull(unit) -- same format as E.mynameFull
+	local first, last = UnitNameUnmodified(unit)
+	if not first then return end
+
+	return format((E.Forever and last) and '%s %s' or '%s', first, last)
 end
 
 function E:PopulateSpecInfo()
@@ -1410,7 +1418,7 @@ do -- complicated backwards compatible menu
 end
 
 function E:UnitHasTankAura(unit)
-	if not E.Forever then return end
+	if not UnitHasEffectivelyTankAura then return end
 
 	local tankAura = UnitHasEffectivelyTankAura(unit)
 
@@ -1421,7 +1429,7 @@ end
 
 function E:UnitTankedByGroup(unit)
 	local tanks = E.GroupUnitsByRole.TANK
-	for unitToken in next, E.Forever and E.GroupRoles or tanks do
+	for unitToken in next, UnitHasEffectivelyTankAura and E.GroupRoles or tanks do
 		if unitToken ~= 'player' and (tanks[unitToken] or E:UnitHasTankAura(unitToken)) then
 			local status = E:GetThreatSituation(unit, unitToken)
 			if E:NotSecretValue(status) and (status and status >= 2) then
@@ -1619,7 +1627,7 @@ function E:LoadAPI()
 		E:RegisterEvent('PET_BATTLE_OPENING_START', 'RemoveNonPetBattleFrames')
 	end
 
-	if E.Forever then
+	if E.Modern then
 		E:RegisterEvent('INPUT_DEVICE_INTERFACE_TRANSITION')
 	end
 end
