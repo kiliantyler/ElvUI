@@ -46,7 +46,6 @@ local IsHouseEditorActive = C_HouseEditor and C_HouseEditor.IsHouseEditorActive
 local GetNextCastSpell = C_AssistedCombat and C_AssistedCombat.GetNextCastSpell
 local GetSpellBookItemInfo = C_SpellBook.GetSpellBookItemInfo or GetSpellBookItemInfo
 local ClearPetActionHighlightMarks = ClearPetActionHighlightMarks or PetActionBar.ClearPetActionHighlightMarks
-local GetActionCooldownDuration = C_ActionBar.GetActionCooldownDuration
 
 local GetCVarBool = C_CVar.GetCVarBool
 local IsInBattle = C_PetBattles.IsInBattle
@@ -1780,12 +1779,12 @@ function AB:SetButtonDesaturation(button, start, duration)
 	local allow
 	if AB.db.desaturateOnCooldown then
 		if E:IsSecretValue(duration) then
-			local action = button._state_type == 'action' and button._state_action
-			local info = action and button:GetCooldownInfo()
-			local cooldown = (info and not info.isOnGCD) and GetActionCooldownDuration(action)
-			allow = cooldown and cooldown:EvaluateRemainingDuration(E.Curves.Float.Desaturate)
-		else
-			allow = (duration and duration > 0 and duration > AB:GetGlobalCooldown()) and 1 or 0
+			local info = button._state_type == 'action' and button:GetCooldownInfo()
+			if info and (info.isActive or not info.isEnabled) then
+				allow = info.isOnGCD and 0 or 1
+			end
+		elseif duration and duration > 0 then
+			allow = duration <= AB:GetGlobalCooldown() and 0 or 1
 		end
 	end
 
