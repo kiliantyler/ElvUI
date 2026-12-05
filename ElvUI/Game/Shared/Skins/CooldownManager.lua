@@ -163,7 +163,7 @@ function data:UpdateViewer(element)
 	end
 end
 
-function S:CooldownManager_UpdateViewers()
+function data:UpdateViewers()
 	data:UpdateViewer(_G.UtilityCooldownViewer)
 	data:UpdateViewer(_G.BuffBarCooldownViewer)
 	data:UpdateViewer(_G.BuffIconCooldownViewer)
@@ -206,7 +206,7 @@ function data:HandleAbilityTabs(viewer)
 	S:LayoutLargeSideTabs(viewer, viewer.TabButtons)
 end
 
-function S:CooldownManager_HandleSettings(viewer)
+function data:HookSettings(viewer)
 	S:HandlePortraitFrame(viewer)
 	S:HandleEditBox(viewer.SearchBox)
 	S:HandleTrimScrollBar(viewer.CooldownScroll.ScrollBar)
@@ -230,7 +230,7 @@ function S:Blizzard_CooldownViewer()
 	data:HookViewer(_G.BuffBarCooldownViewer)
 	data:HookViewer(_G.BuffIconCooldownViewer)
 	data:HookViewer(_G.EssentialCooldownViewer)
-	S:CooldownManager_HandleSettings(_G.CooldownViewerSettings)
+	data:HookSettings(_G.CooldownViewerSettings)
 
 	local ImportLayoutDialog = _G.CooldownViewerImportLayoutDialog
 	ImportLayoutDialog.Border:Hide()
